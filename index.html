@@ -24,13 +24,13 @@
 <button id="mode-toggle" type="button" title="切换正经模式 / 娱乐模式（娱乐模式禁用右键菜单，右键按钮可分裂）">正经模式</button>
 
     <!--<a href="做题网站.html" target="_blank" style="font-size: 40px;">做题网站</a>-->
-    <button onclick="window.open('做题网站.html','_blank')">做题网站</button><br>
+    <button onclick="window.open(window.withMode('做题网站.html'),'_blank')">做题网站</button><br>
     <!--<a href="查询网站.html" target="_blank" style="font-size: 40px;">查询网站</a>-->
-    <button onclick="window.open('查询网站.html','_blank')">查询网站</button><br>
+    <button onclick="window.open(window.withMode('查询网站.html'),'_blank')">查询网站</button><br>
     <!--<a href="其他.html" target="_blank" style="font-size: 40px;">其他</a>-->
-    <button onclick="window.open('其他.html','_blank')">其他</button><br>
+    <button onclick="window.open(window.withMode('其他.html'),'_blank')">其他</button><br>
     <!--<a href="下载.html" target="_blank" style="font-size: 40px;">下载</a>-->
-    <button onclick="window.open('下载.html','_blank')">下载</button><br>
+    <button onclick="window.open(window.withMode('下载.html'),'_blank')">下载</button><br>
     <!--<a href="https://github.com/" target="_blank" style="font-size: 40px;">GitHub</a><br>-->
     <!--<a href="Python目录.html" target="_blank" style="font-size: 40px;">Python目录</a><br>-->
 <script>
@@ -38,6 +38,26 @@
   const toggle = document.getElementById('mode-toggle');
   const btns = Array.from(document.querySelectorAll('button:not(#mode-toggle)'));
   if (!toggle || !btns.length) return;
+  // 继承来源页面模式：?party=1 表示娱乐模式，无参数表示正经模式
+  const urlHasParty = () => {
+    try { return new URLSearchParams(location.search).get('party') === '1'; }
+    catch (err) { return false; }
+  };
+  const syncModeURL = () => {
+    try {
+      const u = new URL(location.href);
+      if (party) u.searchParams.set('party', '1');
+      else u.searchParams.delete('party');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    } catch (err) {}
+  };
+  // 站内跳转时把当前模式带给目标页（外链不附加）
+  window.withMode = url => {
+    if (party && /^(?!https?:|\/\/|#|mailto:)/i.test(url)) {
+      return url + (url.includes('?') ? '&' : '?') + 'party=1';
+    }
+    return url;
+  };
   const W = () => window.innerWidth, H = () => window.innerHeight;
   const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
   const DEG = Math.PI / 180;
@@ -302,7 +322,9 @@
       bodies = [];
       toggle.textContent = '正经模式';
     }
+    syncModeURL();
   });
+  if (urlHasParty()) toggle.click();
 })();
 </script>
 </body>
